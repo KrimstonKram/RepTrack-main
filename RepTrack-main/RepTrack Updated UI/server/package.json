@@ -1,0 +1,17 @@
+{
+  "name": "reptrack-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "admin:role": "node scripts/set-admin-role.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.1.0",
+    "mysql2": "^3.24.6"
+  }
+}

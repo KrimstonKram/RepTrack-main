@@ -1,0 +1,130 @@
+const exercise = (id, name, primaryMuscle, secondaryMuscles, equipment, difficulty, description, instructions, category = 'Strength') =>
+  ({ id, name, primaryMuscle, secondaryMuscles, muscleGroup: primaryMuscle, equipment, difficulty, description, instructions, category, image: '' })
+
+export const exercises = [
+  exercise(1, 'Barbell Bench Press', 'Chest', ['Triceps', 'Shoulders'], 'Barbell', 'Intermediate', 'A compound pressing movement for chest strength and upper-body development.', ['Lie on a flat bench with the eyes below the bar.', 'Grip the bar slightly wider than shoulder width and unrack it.', 'Lower the bar to mid-chest with controlled elbows.', 'Press the bar upward until the arms are fully extended.']),
+  exercise(2, 'Incline Dumbbell Press', 'Chest', ['Triceps', 'Shoulders'], 'Dumbbell', 'Intermediate', 'An incline press emphasizing the upper chest.', ['Set the bench to a 30 to 45 degree incline.', 'Start with the dumbbells above the upper chest.', 'Lower the weights with controlled elbows.', 'Press upward without locking forcefully.']),
+  exercise(3, 'Push-Up', 'Chest', ['Triceps', 'Shoulders'], 'None', 'Beginner', 'A bodyweight pushing exercise for chest, triceps, and core.', ['Place the hands slightly wider than shoulder width.', 'Keep the body straight from head to heels.', 'Lower the chest toward the floor.', 'Push back to the starting position.'], 'Bodyweight'),
+  exercise(4, 'Cable Chest Fly', 'Chest', ['Shoulders'], 'Machine', 'Intermediate', 'An isolation movement emphasizing chest adduction.', ['Set handles around chest height.', 'Stand centered with staggered feet if needed.', 'Sweep the handles inward with softly bent elbows.', 'Reverse the movement slowly.'], 'Isolation'),
+  exercise(5, 'Lat Pulldown', 'Lats', ['Biceps', 'Upper Back'], 'Machine', 'Beginner', 'A vertical pulling exercise for the latissimus dorsi.', ['Secure the thighs beneath the pad.', 'Grip the bar wider than shoulder width.', 'Pull the bar toward the upper chest.', 'Return under control until the arms are extended.']),
+  exercise(6, 'Seated Cable Row', 'Upper Back', ['Lats', 'Biceps'], 'Machine', 'Beginner', 'A horizontal pull for mid-back thickness.', ['Sit upright with soft knees and feet braced.', 'Reach forward with neutral posture.', 'Pull the handle toward the lower ribs.', 'Return slowly without rounding the spine.']),
+  exercise(7, 'Barbell Deadlift', 'Lower Back', ['Glutes', 'Hamstrings', 'Traps'], 'Barbell', 'Advanced', 'A compound posterior-chain lift.', ['Stand close to the bar with feet hip-width apart.', 'Brace and hinge with a flat back.', 'Grip the bar and drive through the floor.', 'Stand tall, then lower by hinging first.']),
+  exercise(8, 'One-Arm Dumbbell Row', 'Lats', ['Upper Back', 'Biceps'], 'Dumbbell', 'Beginner', 'A unilateral row for the back and lats.', ['Support the body on a bench and brace.', 'Keep the spine neutral and pull the dumbbell toward the hip.', 'Pause at the top.', 'Lower slowly and repeat.']),
+  exercise(9, 'Dumbbell Shoulder Press', 'Shoulders', ['Triceps', 'Traps'], 'Dumbbell', 'Intermediate', 'An overhead press for shoulder strength.', ['Sit or stand with the weights at shoulder height.', 'Brace the abdomen and maintain an upright torso.', 'Press overhead without flaring the ribs.', 'Lower to the starting position.']),
+  exercise(10, 'Lateral Raise', 'Shoulders', ['Traps'], 'Dumbbell', 'Beginner', 'A shoulder isolation movement for side delts.', ['Hold a light dumbbell in each hand.', 'Raise the arms slightly forward of the sides.', 'Stop near shoulder height.', 'Lower slowly with control.'], 'Isolation'),
+  exercise(11, 'Face Pull', 'Upper Back', ['Shoulders', 'Traps'], 'Resistance Band', 'Beginner', 'A rear-delt and upper-back exercise.', ['Anchor a band or cable at face height.', 'Pull toward the forehead with elbows high.', 'Separate the hands apart.', 'Return slowly to the start.']),
+  exercise(12, 'Dumbbell Curl', 'Biceps', ['Forearms'], 'Dumbbell', 'Beginner', 'A basic isolated biceps curl.', ['Stand tall with arms beside the body.', 'Curl the dumbbells without swinging.', 'Squeeze briefly at the top.', 'Lower with control.'], 'Isolation'),
+  exercise(13, 'Hammer Curl', 'Biceps', ['Forearms'], 'Dumbbell', 'Beginner', 'A neutral-grip curl emphasizing the biceps and forearms.', ['Hold dumbbells with thumbs facing forward.', 'Keep the elbows beside the torso.', 'Curl without moving the upper arms.', 'Lower slowly.'], 'Isolation'),
+  exercise(14, 'Resistance Band Curl', 'Biceps', ['Forearms'], 'Resistance Band', 'Beginner', 'A portable biceps curl using band tension.', ['Stand on the center of the band.', 'Hold the ends with palms forward.', 'Curl toward the shoulders.', 'Control the band back down.'], 'Isolation'),
+  exercise(15, 'Triceps Pushdown', 'Triceps', ['Shoulders'], 'Machine', 'Beginner', 'A cable isolation movement for the triceps.', ['Stand close to the cable station.', 'Keep the elbows pinned near the torso.', 'Extend the wrists until the arms are straight.', 'Return slowly.'], 'Isolation'),
+  exercise(16, 'Overhead Triceps Extension', 'Triceps', ['Shoulders'], 'Dumbbell', 'Intermediate', 'A long-head triceps exercise performed overhead.', ['Hold one dumbbell securely overhead.', 'Keep the elbows facing forward.', 'Bend the elbows to lower the weight behind the head.', 'Extend back overhead.'], 'Isolation'),
+  exercise(17, 'Dumbbell Wrist Curl', 'Forearms', ['Biceps'], 'Dumbbell', 'Beginner', 'A forearm flexor exercise.', ['Rest the forearms on thighs or a bench.', 'Let the dumbbells move toward the fingers.', 'Curl the wrists upward.', 'Lower slowly.'], 'Isolation'),
+  exercise(18, 'Reverse Wrist Curl', 'Forearms', ['Biceps'], 'Dumbbell', 'Beginner', 'A forearm extensor exercise.', ['Rest the forearms with palms facing down.', 'Lower the weights through the wrists.', 'Extend the wrists upward.', 'Control the descent.'], 'Isolation'),
+  exercise(19, 'Barbell Back Squat', 'Quadriceps', ['Glutes', 'Hamstrings', 'Lower Back'], 'Barbell', 'Intermediate', 'A compound lower-body exercise for strength and muscle.', ['Position the bar securely across the upper back.', 'Brace and set the feet hip to shoulder-width apart.', 'Descend while keeping the knees tracking outward.', 'Drive through the whole foot to stand.']),
+  exercise(20, 'Goblet Squat', 'Quadriceps', ['Glutes', 'Hamstrings'], 'Kettlebell', 'Beginner', 'A squat variation that supports front-loaded mechanics.', ['Hold a kettlebell at chest height.', 'Set a stable stance.', 'Squat between the hips and knees.', 'Stand while keeping the torso tall.']),
+  exercise(21, 'Walking Lunge', 'Quadriceps', ['Glutes', 'Hamstrings'], 'Dumbbell', 'Intermediate', 'A unilateral leg movement performed while moving forward.', ['Hold dumbbells beside the body.', 'Step forward and lower the back knee.', 'Keep the front knee aligned with the toes.', 'Push forward into the next step.']),
+  exercise(22, 'Leg Press', 'Quadriceps', ['Glutes', 'Hamstrings'], 'Machine', 'Beginner', 'A stable machine-based lower-body press.', ['Place feet shoulder-width on the platform.', 'Release the safeties and lower with control.', 'Keep the pelvis stable.', 'Press until the legs are nearly straight.']),
+  exercise(23, 'Romanian Deadlift', 'Hamstrings', ['Glutes', 'Lower Back'], 'Barbell', 'Intermediate', 'A hip-hinge movement emphasizing posterior-chain length and strength.', ['Hold the bar at thigh height with soft knees.', 'Push the hips back while keeping the spine neutral.', 'Lower until a strong hamstring stretch is felt.', 'Drive the hips forward to stand.']),
+  exercise(24, 'Hip Thrust', 'Glutes', ['Hamstrings'], 'Barbell', 'Intermediate', 'A glute-focused hip extension exercise.', ['Position shoulder blades against a bench.', 'Place the bar securely across the hips.', 'Brace and tuck the chin.', 'Drive the hips upward and squeeze the glutes.']),
+  exercise(25, 'Glute Kickback', 'Glutes', ['Hamstrings'], 'Resistance Band', 'Beginner', 'A band-assisted isolation movement for the glutes.', ['Secure a band around the legs or a low anchor.', 'Keep the trunk stable.', 'Extend one leg backward without arching the back.', 'Return slowly.'], 'Isolation'),
+  exercise(26, 'Standing Calf Raise', 'Calves', ['Full Body'], 'Machine', 'Beginner', 'A calf exercise performed with the knees extended.', ['Place the shoulders under the pads.', 'Keep a slight knee bend.', 'Rise onto the toes through a full range.', 'Lower the heels with control.'], 'Isolation'),
+  exercise(27, 'Seated Calf Raise', 'Calves', ['Full Body'], 'Machine', 'Beginner', 'A bent-knee calf raise emphasizing the soleus.', ['Sit with feet beneath the pads.', 'Lower the heels through the available range.', 'Press through the balls of the feet.', 'Pause and repeat.'], 'Isolation'),
+  exercise(28, 'Cable Abduction', 'Abductors', ['Glutes'], 'Machine', 'Beginner', 'A unilateral hip-abduction exercise.', ['Attach the ankle cuff and stand beside the machine.', 'Brace a support for balance.', 'Move the leg away with control.', 'Return slowly.'], 'Isolation'),
+  exercise(29, 'Seated Hip Adduction', 'Adductors', ['Glutes'], 'Machine', 'Beginner', 'An inner-thigh exercise using an adduction machine.', ['Sit with both legs against the pads.', 'Set the starting width.', 'Squeeze the pads together.', 'Return slowly without relaxing the resistance.'], 'Isolation'),
+  exercise(30, 'Plank', 'Abdominals', ['Full Body'], 'None', 'Beginner', 'An isometric trunk stability exercise.', ['Set the elbows below the shoulders.', 'Maintain a straight line from head to heels.', 'Brace the abdomen and squeeze the glutes.', 'Hold while breathing steadily.'], 'Core'),
+  exercise(31, 'Hanging Knee Raise', 'Abdominals', ['Hip Flexors'], 'Other', 'Intermediate', 'A hanging abdominal exercise.', ['Hang from a sturdy bar with relaxed shoulders.', 'Brace the torso.', 'Raise the knees toward the waist.', 'Lower slowly without swinging.'], 'Core'),
+  exercise(32, 'Cable Pallof Press', 'Abdominals', ['Full Body'], 'Machine', 'Beginner', 'An anti-rotation core exercise.', ['Stand sideways to a chest-height cable.', 'Hold the handle near the sternum.', 'Press forward while resisting rotation.', 'Return to the start and repeat.'], 'Core'),
+  exercise(33, 'Dumbbell Shrug', 'Traps', ['Neck', 'Upper Back'], 'Dumbbell', 'Beginner', 'A trapezius exercise performed through shoulder elevation.', ['Hold the dumbbells beside the body.', 'Lift the shoulders directly upward.', 'Pause briefly without rolling them.', 'Lower under control.']),
+  exercise(34, 'Neck Flexion', 'Neck', ['Upper Back'], 'Other', 'Beginner', 'A controlled resistance exercise for neck flexors.', ['Lie in a supported position as appropriate.', 'Use light resistance or a secure weighted plate.', 'Flex the neck through a comfortable range.', 'Return slowly.'], 'Mobility'),
+  exercise(35, 'Burpee', 'Cardio', ['Full Body'], 'None', 'Intermediate', 'A full-body conditioning movement.', ['Begin standing with feet shoulder-width apart.', 'Place the hands down and step or jump into plank.', 'Perform a push-up if desired.', 'Jump the feet forward and leap upward.'], 'Cardio'),
+  exercise(36, 'Jump Rope', 'Cardio', ['Calves', 'Shoulders'], 'Other', 'Beginner', 'A rope-based cardiovascular and coordination exercise.', ['Select a correctly sized rope.', 'Use small bounces on the balls of the feet.', 'Turn the rope with the wrists.', 'Keep a relaxed rhythm and posture.'], 'Cardio'),
+  exercise(37, 'Kettlebell Swing', 'Full Body', ['Glutes', 'Hamstrings', 'Shoulders'], 'Kettlebell', 'Intermediate', 'A ballistic hip-hinge movement for power and conditioning.', ['Set up with the kettlebell behind the feet.', 'Hike the weight back between the legs.', 'Snap the hips forward to swing it to shoulder height.', 'Let it float back and hinge again.'], 'Power'),
+  exercise(38, 'Kettlebell Goblet Reverse Lunge', 'Full Body', ['Quadriceps', 'Glutes', 'Hamstrings'], 'Kettlebell', 'Intermediate', 'A full lower-body lunge using a front-loaded kettlebell.', ['Hold the kettlebell at chest height.', 'Step one foot backward.', 'Lower the rear knee with a stable front knee.', 'Push through the front foot to stand.']),
+  exercise(39, 'Suspension Bodyweight Row', 'Upper Back', ['Lats', 'Biceps'], 'Suspension Band', 'Intermediate', 'A suspension-trainer pulling exercise.', ['Set the straps to a suitable height.', 'Lean back with the body straight.', 'Pull the chest toward the handles.', 'Lower slowly while maintaining tension.']),
+  exercise(40, 'Suspension Chest Press', 'Chest', ['Triceps', 'Shoulders'], 'Suspension Band', 'Intermediate', 'A suspension-trainer pressing movement.', ['Set the handles chest-height.', 'Face away from the anchor with feet braced.', 'Lean forward while pressing the handles.', 'Return while keeping the torso controlled.']),
+  exercise(41, 'Plate Squeeze Press', 'Chest', ['Triceps', 'Shoulders'], 'Plate', 'Beginner', 'A plate press emphasizing constant chest tension.', ['Hold one or two plates together at chest height.', 'Squeeze the plates inward firmly.', 'Press the plates forward.', 'Return to the chest without losing tension.']),
+  exercise(42, 'Plate Halo', 'Shoulders', ['Traps', 'Upper Back'], 'Plate', 'Intermediate', 'A circular plate movement for shoulder mobility and control.', ['Hold a plate at face or chest height.', 'Move it around the head in a controlled halo.', 'Keep the torso stable.', 'Reverse direction after several repetitions.'], 'Mobility'),
+  exercise(43, 'Farmer Carry', 'Full Body', ['Forearms', 'Traps', 'Abdominals'], 'Kettlebell', 'Beginner', 'A loaded carry for grip, posture, and trunk stability.', ['Hold a kettlebell or dumbbell in each hand.', 'Stand tall and brace the trunk.', 'Walk with short controlled steps.', 'Keep the shoulders down and gaze forward.'], 'Carry'),
+  exercise(44, 'Band Pull-Apart', 'Upper Back', ['Shoulders', 'Traps'], 'Resistance Band', 'Beginner', 'A rear-delt and upper-back band exercise.', ['Hold a light band at shoulder width.', 'Keep the arms straight at shoulder height.', 'Pull the band apart by opening the hands.', 'Return with control.'], 'Isolation'),
+  exercise(45, 'Prone Cobra', 'Lower Back', ['Traps', 'Shoulders'], 'None', 'Beginner', 'A bodyweight upper-back and spinal extension drill.', ['Lie face down with the forehead supported.', 'Extend the arms and lift the chest slightly.', 'Draw the shoulder blades downward and backward.', 'Lower slowly.'], 'Mobility'),
+  exercise(46, 'Abductor Machine', 'Abductors', ['Glutes'], 'Machine', 'Beginner', 'A machine exercise for the outer hips.', ['Sit with the outer thighs against the pads.', 'Position the legs together.', 'Push the pads apart.', 'Return slowly with continuous tension.'], 'Isolation'),
+  exercise(47, 'Adductor Stretch', 'Adductors', ['Hamstrings'], 'None', 'Beginner', 'A static mobility movement for the inner thighs.', ['Sit or stand with a comfortable wide stance.', 'Shift slowly toward one side.', 'Keep the stretching leg open and back tall.', 'Hold without bouncing.'], 'Mobility'),
+  exercise(48, 'Seal Row', 'Upper Back', ['Lats', 'Biceps'], 'Barbell', 'Advanced', 'A prone supported row emphasizing the upper back.', ['Set a bench to support the chest and arms.', 'Hold a barbell with neutral alignment.', 'Pull the bar toward the bench.', 'Lower without collapsing the shoulders.']),
+]
+
+export const exerciseImageFallback = '/exercise-fallback.svg'
+
+export const exerciseImages = {
+  'Barbell Bench Press': 'https://workoutguru.fit/wp-content/uploads/2023/10/barbell-bench-press-female-video-exercise-guide-tips.jpg',
+  'Incline Dumbbell Press': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-incline-bench-press-video-exercise-guide-tips.jpg',
+  'Push-Up': 'https://workoutguru.fit/wp-content/uploads/2023/10/push-up-3-points-hops-male-video-exercise-guide-tips.jpg',
+  'Cable Chest Fly': 'https://liftmanual.com/wp-content/uploads/2023/04/cable-standing-fly.jpg',
+  'Barbell Deadlift': 'https://workoutguru.fit/wp-content/uploads/2023/10/barbell-deadlift-female-video-exercise-guide-tips.jpg',
+  'Lateral Raise': 'https://liftmanual.com/wp-content/uploads/2023/04/dumbbell-lateral-raise.jpg',
+  'Dumbbell Curl': 'https://liftmanual.com/wp-content/uploads/2023/04/dumbbell-standing-biceps-curl.jpg',
+  'Reverse Wrist Curl': 'https://workoutguru.fit/wp-content/uploads/2023/10/reverse-wrist-curl-male-video-exercise-guide-tips.jpg',
+  'Walking Lunge': 'https://workoutguru.fit/wp-content/uploads/2023/10/walking-lunge-female-video-exercise-guide-tips.jpg',
+  'Hip Thrust': 'https://workoutguru.fit/wp-content/uploads/2023/10/hip-thrust-side-step-female-video-exercise-guide-tips.jpg',
+  'Standing Calf Raise': 'https://workoutguru.fit/wp-content/uploads/2023/10/standing-calf-raise-female-video-exercise-guide-tips.jpg',
+  'Plank': 'https://workoutguru.fit/wp-content/uploads/2023/10/plank-3-point-hops-male-video-exercise-guide-tips.jpg',
+  'Dumbbell Shrug': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-shrug-female-video-exercise-guide-tips.jpg',
+  'Burpee': 'https://workoutguru.fit/wp-content/uploads/2023/10/burpee-alternate-arm-leg-raise-male-video-exercise-guide-tips.jpg',
+  'Jump Rope': 'https://workoutguru.fit/wp-content/uploads/2023/10/jump-rope-female-video-exercise-guide-tips.jpg',
+  'Kettlebell Swing': 'https://workoutguru.fit/wp-content/uploads/2023/10/kettlebell-swing-female-video-exercise-guide-tips.jpg',
+  'Suspension Chest Press': 'https://workoutguru.fit/wp-content/uploads/2023/10/suspension-chest-press-video-exercise-guide-tips.jpg',
+  'Band Pull-Apart': 'https://workoutguru.fit/wp-content/uploads/2023/10/band-pull-apart-video-exercise-guide-tips.jpg',
+  'Adductor Stretch': 'https://workoutguru.fit/wp-content/uploads/2023/10/adductor-stretch-female-video-exercise-guide-tips.jpg',
+  'Lat Pulldown': 'https://liftmanual.com/wp-content/uploads/2023/04/cable-wide-grip-lat-pulldown.jpg',
+  'Dumbbell Shoulder Press': 'https://liftmanual.com/wp-content/uploads/2023/04/dumbbell-seated-shoulder-press-1024x538.jpg',
+  'Face Pull': 'https://workoutguru.fit/wp-content/uploads/2023/10/band-face-pull-male-video-exercise-guide-tips.jpg',
+  'Hammer Curl': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-standing-hammer-curl-video-exercise-guide-tips.jpg',
+  'Triceps Pushdown': 'https://fitliferegime.com/wp-content/uploads/2021/06/Triceps-Pushdown.jpg',
+  'Overhead Triceps Extension': 'https://workoutguru.fit/wp-content/uploads/2023/10/bodyweight-overhead-triceps-extension-female-video-exercise-guide-tips.jpg',
+  'Dumbbell Wrist Curl': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-over-bench-wrist-curl-female-video-exercise-guide-tips.jpg',
+  'Goblet Squat': 'https://workoutguru.fit/wp-content/uploads/2023/10/kettlebell-goblet-squat-video-exercise-guide-tips.jpg',
+  'Leg Press': 'https://workoutguru.fit/wp-content/uploads/2023/10/lever-seated-leg-press-female-video-exercise-guide-tips.jpg',
+  'Romanian Deadlift': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-romanian-deadlift-female-video-exercise-guide-tips.jpg',
+  'Glute Kickback': 'https://workoutguru.fit/wp-content/uploads/2023/10/standing-alternate-glute-kickback-female-video-exercise-guide-tips.jpg',
+  'Seated Calf Raise': 'https://workoutguru.fit/wp-content/uploads/2023/10/dumbbell-seated-calf-raise-video-exercise-guide-tips.jpg',
+  'Seated Hip Adduction': 'https://workoutguru.fit/wp-content/uploads/2023/10/lever-seated-hip-adduction-female-video-exercise-guide-tips.jpg',
+  'Cable Pallof Press': 'https://workoutguru.fit/wp-content/uploads/2023/10/cable-horizontal-pallof-press-video-exercise-guide-tips.jpg',
+  'Neck Flexion': 'https://workoutguru.fit/wp-content/uploads/2023/10/weighted-lying-neck-flexion-video-exercise-guide-tips.jpg',
+  'Seated Cable Row': 'https://fitliferegime.com/wp-content/uploads/2023/03/Seated-Cable-Row.jpg',
+  'One-Arm Dumbbell Row': 'https://www.aleanlife.com/wp-content/uploads/2022/11/one-arm-dumbbell-row-1.jpg',
+  'Resistance Band Curl': 'https://liftmanual.com/wp-content/uploads/2023/04/band-biceps-curl-1024x538.jpg',
+  'Barbell Back Squat': 'https://liftmanual.com/wp-content/uploads/2023/04/barbell-squat.jpg',
+  'Suspension Bodyweight Row': 'https://liftmanual.com/wp-content/uploads/2026/05/suspender-row.jpg',
+  'Plate Squeeze Press': 'https://maniacmuscle.com/wp-content/uploads/2026/01/weighted-svend-press_chest_mp4_hd.original.jpg',
+  'Plate Halo': 'https://static.wixstatic.com/media/3864fa_dad0fe506637460c807bf833d8ea1165f002.jpg/v1/fit/w_500,h_500,q_90/file.jpg',
+  'Farmer Carry': 'https://liftmanual.com/wp-content/uploads/2023/04/dumbbell-farmers-carry.jpg',
+  'Prone Cobra': 'https://liftmanual.com/wp-content/uploads/2026/05/prone-cobra-hands-interlocked-1024x538.jpg',
+  'Abductor Machine': 'https://homegymreview.co.uk/wp-content/uploads/exercises/05971101-Lever-Seated-Hip-Abduction_Hips-FIX_max-scaled.jpg',
+  'Seal Row': 'https://bulkandstrength.com/wp-content/uploads/2025/11/THE-SEAL-ROW.webp ',
+  'Kettlebell Goblet Reverse Lunge': 'https://liftmanual.com/wp-content/uploads/2023/04/kettlebell-backward-lunge.jpg',
+  'Hanging Knee Raise': 'https://liftmanual.com/wp-content/uploads/2023/04/hanging-straight-leg-raise.jpg',
+  'Cable Abduction': 'https://workoutguru.fit/wp-content/uploads/2023/10/cable-hip-abduction-version-2-video-exercise-guide-tips.jpg',
+}
+
+export const exercisesWithImages = exercises.map((exercise) => ({
+  ...exercise,
+  image: exerciseImages[exercise.name] || exercise.image || exerciseImageFallback,
+}))
+
+exercises.forEach((exercise) => {
+  exercise.image = exerciseImages[exercise.name] || exercise.image || exerciseImageFallback
+})
+
+export const muscleGroups = [
+  'All Muscles',
+  'Abdominals', 'Biceps', 'Chest', 'Forearms', 'Lats', 'Lower Back', 'Neck', 'Shoulders', 'Traps', 'Triceps', 'Upper Back',
+  'Abductors', 'Adductors', 'Calves', 'Glutes', 'Hamstrings', 'Quadriceps',
+  'Cardio', 'Full Body', 'Other',
+]
+
+export const muscleFilterGroups = [
+  { label: 'Upper Body', muscles: ['Abdominals', 'Biceps', 'Chest', 'Forearms', 'Lats', 'Lower Back', 'Neck', 'Shoulders', 'Traps', 'Triceps', 'Upper Back'] },
+  { label: 'Lower Body', muscles: ['Abductors', 'Adductors', 'Calves', 'Glutes', 'Hamstrings', 'Quadriceps'] },
+  { label: 'Other', muscles: ['Cardio', 'Full Body', 'Other'] },
+]
+
+export const equipmentFilters = ['All Equipment', 'None', 'Barbell', 'Dumbbell', 'Kettlebell', 'Machine', 'Plate', 'Resistance Band', 'Suspension Band', 'Other']

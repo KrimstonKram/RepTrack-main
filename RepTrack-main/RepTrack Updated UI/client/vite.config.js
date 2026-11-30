@@ -1,0 +1,13 @@
+import process from 'node:process'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/api': process.env.REPTRACK_API_TARGET || 'http://localhost:3001',
+    },
+  },
+})
