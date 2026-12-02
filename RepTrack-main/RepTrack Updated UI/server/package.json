@@ -6,7 +6,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "admin:role": "node scripts/set-admin-role.js"
+    "admin:role": "node scripts/set-admin-role.js",
+    "db:check": "node src/check-schema.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",

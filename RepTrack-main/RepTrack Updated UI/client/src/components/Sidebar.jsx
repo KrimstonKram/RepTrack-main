@@ -7,6 +7,8 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  Megaphone,
+  MessageSquare,
   NotebookPen,
   UserRound,
 } from 'lucide-react'
@@ -20,6 +22,8 @@ const menuItems = [
   { name: 'Workout Logger', path: '/app/workout-log', icon: NotebookPen },
   { name: 'History', path: '/app/history', icon: History },
   { name: 'Progress', path: '/app/progress', icon: BarChart3 },
+  { name: 'Announcements', path: '/app/announcements', icon: Megaphone },
+  { name: 'Feedback & Reports', path: '/app/reports', icon: MessageSquare },
 ]
 
 function Sidebar({ isOpen, isCollapsed, onNavigate, onLogout, user }) {

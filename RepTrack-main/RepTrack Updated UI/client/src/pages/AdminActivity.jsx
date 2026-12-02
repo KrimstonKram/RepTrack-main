@@ -9,6 +9,21 @@ const activityLabels = {
   admin_login: 'Administrator signed in',
   account_status_changed: 'Account status changed',
   user_role_changed: 'User role updated',
+  announcement_created: 'Announcement created',
+  announcement_updated: 'Announcement updated',
+  announcement_deleted: 'Announcement deleted',
+  announcement_published: 'Announcement published',
+  announcement_scheduled: 'Announcement scheduled',
+  announcement_drafted: 'Announcement returned to draft',
+  announcement_auto_published: 'Scheduled announcement published',
+  report_reviewed: 'User report reviewed',
+  report_submitted: 'New user report submitted',
+  report_deleted: 'User report deleted',
+  report_status_updated: 'Report status updated',
+  report_note_added: 'Internal report note added',
+  report_resolved: 'User report resolved',
+  report_reopened: 'User report reopened',
+  report_closed: 'User report closed',
 }
 
 function formatTimestamp(timestamp) {
@@ -52,7 +67,7 @@ function AdminActivity() {
         <div>
           <p className="admin-eyebrow">AUDIT TRAIL</p>
           <h2>System activity</h2>
-          <p>Backend-recorded registrations, administrator sign-ins, and account changes.</p>
+          <p>Backend-recorded account, announcement, and report activity.</p>
         </div>
         <span className="admin-total-count"><Activity size={16} /> {total.toLocaleString()} events</span>
       </div>
@@ -69,6 +84,9 @@ function AdminActivity() {
                   <p>
                     {item.actorName || 'System'}
                     {item.targetName ? ` · ${item.targetName}` : item.details.email ? ` · ${item.details.email}` : ''}
+                    {item.details.title ? ` · ${item.details.title}` : ''}
+                    {item.details.reportNumber ? ` · Report #${item.details.reportNumber}` : ''}
+                    {item.details.subject ? ` · ${item.details.subject}` : ''}
                     {item.details.from ? ` · ${item.details.from} → ${item.details.to}` : ''}
                   </p>
                 </div>

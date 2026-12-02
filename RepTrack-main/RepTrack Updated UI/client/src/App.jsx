@@ -19,6 +19,11 @@ import AdminDashboard from './pages/AdminDashboard'
 import AdminUsers from './pages/AdminUsers'
 import AdminUserDetails from './pages/AdminUserDetails'
 import AdminActivity from './pages/AdminActivity'
+import AdminExercises from './pages/AdminExercises'
+import AdminAnnouncements from './pages/AdminAnnouncements'
+import Announcements from './pages/Announcements'
+import Reports from './pages/Reports'
+import AdminReports from './pages/AdminReports'
 
 function ProtectedRoute({ children }) {
   const { user, isLoading } = useAuth()
@@ -73,9 +78,12 @@ function App() {
 
         <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
           <Route index element={<AdminDashboard />} />
+          <Route path="exercises" element={<AdminExercises />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="users/:userId" element={<AdminUserDetails />} />
           <Route path="activity" element={<AdminActivity />} />
+          <Route path="announcements" element={<AdminAnnouncements />} />
+          <Route path="reports" element={<AdminReports />} />
         </Route>
 
         <Route path="/app" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
@@ -86,6 +94,8 @@ function App() {
           <Route path="history" element={<History />} />
           <Route path="progress" element={<Progress />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="announcements" element={<Announcements />} />
+          <Route path="reports" element={<Reports />} />
         </Route>
 
         <Route path="/exercises" element={<Navigate to="/app/exercises" replace />} />

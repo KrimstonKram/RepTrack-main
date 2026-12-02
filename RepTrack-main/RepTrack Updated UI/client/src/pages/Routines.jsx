@@ -16,7 +16,7 @@ import {
 import { exercises, exerciseImages, exerciseImageFallback, equipmentFilters, muscleFilterGroups } from '../data/exerciseData'
 import { useAuth } from '../useAuth'
 import { createRoutine, deleteRoutine, listRoutines, updateRoutine } from '../services/routineStorage'
-import { listCustomExercises } from '../services/exerciseStorage'
+import { listAvailableExercises } from '../services/exerciseStorage'
 import { getRoutineExerciseChanges } from '../services/routineExerciseChanges'
 import FilterDropdown from '../components/FilterDropdown'
 import { useNotifications } from '../useNotifications'
@@ -61,10 +61,10 @@ function Routines() {
           }
           localStorage.removeItem(legacyKey)
         }
-        const [records, customExercises] = await Promise.all([listRoutines(), listCustomExercises()])
+        const [records, availableExercises] = await Promise.all([listRoutines(), listAvailableExercises()])
         if (active) {
           setRoutines(records)
-          setAvailableExercises([...exercises, ...customExercises])
+          setAvailableExercises(availableExercises)
           if (requestedRoutineId) {
             const requestedRoutine = records.find((routine) => String(routine.id) === requestedRoutineId)
             if (requestedRoutine) setSelectedRoutine(requestedRoutine)

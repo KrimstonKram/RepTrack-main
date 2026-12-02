@@ -12,7 +12,7 @@ import {
   Weight,
 } from 'lucide-react'
 
-import { getExercises, listCustomExercises } from '../services/exerciseStorage'
+import { getExercises, listAvailableExercises } from '../services/exerciseStorage'
 import FilterDropdown from '../components/FilterDropdown'
 import { useAuth } from '../useAuth'
 import { createWorkout, getWorkout, listWorkouts, updateWorkout } from '../services/workoutStorage'
@@ -182,12 +182,9 @@ function WorkoutLogger() {
 
   useEffect(() => {
     let active = true
-    listCustomExercises()
-      .then((customExercises) => {
-        if (active) setAvailableExercises((previous) => [
-          ...previous.filter((exercise) => !exercise.isCustom),
-          ...customExercises,
-        ])
+    listAvailableExercises()
+      .then((exercises) => {
+        if (active) setAvailableExercises(exercises)
       })
       .catch((error) => {
         if (active) setWorkoutError(error.message)

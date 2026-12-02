@@ -19,6 +19,23 @@ export async function listCustomExercises() {
   return result.exercises
 }
 
+export async function listGlobalExercises() {
+  const result = await request('/api/exercises/global')
+  return result.exercises
+}
+
+export async function listAvailableExercises() {
+  const [globalExercises, customExercises] = await Promise.all([
+    listGlobalExercises(),
+    listCustomExercises(),
+  ])
+  const globalNames = new Set(globalExercises.map((exercise) => exercise.name.toLowerCase()))
+  const builtInExercisesWithoutDuplicates = builtInExercises.filter(
+    (exercise) => !globalNames.has(exercise.name.toLowerCase()),
+  )
+  return [...globalExercises, ...builtInExercisesWithoutDuplicates, ...customExercises]
+}
+
 export async function saveCustomExerciseApi(exercise) {
   const result = await request('/api/exercises/custom', {
     method: 'POST',

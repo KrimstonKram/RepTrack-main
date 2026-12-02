@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Dumbbell,
   LogOut,
+  Megaphone,
   Menu,
   Moon,
   NotebookPen,
@@ -24,6 +25,13 @@ import Sidebar from '../components/Sidebar'
 import { useTheme } from '../useTheme'
 import { useAuth } from '../useAuth'
 import { useNotifications } from '../useNotifications'
+import {
+  announcementReadStateChangedEvent,
+  listAnnouncements,
+  markAllAnnouncementsRead,
+  markAnnouncementRead,
+  notifyAnnouncementReadStateChanged,
+} from '../services/announcementStorage'
 
 function notificationTime(timestamp) {
   return new Intl.DateTimeFormat(undefined, {
@@ -44,12 +52,14 @@ function NotificationMark({ type }) {
     'personal-record': Trophy,
     profile: UserRound,
     appearance: Sun,
+    announcement: Megaphone,
   }
   const Icon = icons[type] || Bell
   return <Icon size={17} aria-hidden="true" />
 }
 
 function notificationDestination(notification) {
+  if (notification.source === 'announcement') return '/app/announcements'
   if (notification.href?.startsWith('/app/')) return notification.href
   if (notification.type === 'routine') return '/app/routines'
   if (notification.type === 'workout') return '/app/history'
@@ -65,6 +75,10 @@ function MainLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [notificationsOpenPath, setNotificationsOpenPath] = useState(null)
   const [profileMenuOpenPath, setProfileMenuOpenPath] = useState(null)
+  const [announcementNotifications, setAnnouncementNotifications] = useState([])
+  const [announcementUnreadCount, setAnnouncementUnreadCount] = useState(0)
+  const [announcementError, setAnnouncementError] = useState('')
+  const [isMarkingAllAnnouncements, setIsMarkingAllAnnouncements] = useState(false)
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const { notifications, error: notificationError, addNotification, markAsRead, markAllAsRead } = useNotifications()
@@ -74,7 +88,25 @@ function MainLayout() {
   const isNotificationsOpen = notificationsOpenPath === location.pathname
   const isProfileMenuOpen = profileMenuOpenPath === location.pathname
   const authMessage = location.state?.authMessage
+  const notificationItems = [
+    ...notifications.map((notification) => ({ ...notification, source: 'local' })),
+    ...announcementNotifications.map((announcement) => ({
+      id: `announcement-${announcement.id}`,
+      announcementId: announcement.id,
+      source: 'announcement',
+      type: 'announcement',
+      title: announcement.title,
+      message: announcement.message.length > 180
+        ? `${announcement.message.slice(0, 177)}…`
+        : announcement.message,
+      href: '/app/announcements',
+      createdAt: Number(announcement.publishedAt),
+      isRead: announcement.isRead,
+      readAt: announcement.readAt,
+    })),
+  ].sort((first, second) => Number(second.createdAt) - Number(first.createdAt)).slice(0, 50)
   const unreadCount = notifications.filter((notification) => notification.readAt === null).length
+    + announcementUnreadCount
   const initials = user?.fullName
     ?.trim()
     .split(/\s+/)
@@ -89,6 +121,8 @@ function MainLayout() {
     '/app/history': 'Workout History',
     '/app/progress': 'Your Progress',
     '/app/profile': 'Your Profile',
+    '/app/announcements': 'Announcements',
+    '/app/reports': 'Feedback & Reports',
   }[location.pathname] || 'RepTrack'
 
   const closeSidebar = () => {
@@ -106,9 +140,87 @@ function MainLayout() {
     })
   }
 
-  const handleNotificationOpen = (notification) => {
+  useEffect(() => {
+    let active = true
+    const refreshAnnouncements = () => {
+      listAnnouncements({ limit: 25, offset: 0 })
+        .then((result) => {
+          if (!active) return
+          setAnnouncementNotifications(result.announcements)
+          setAnnouncementUnreadCount(result.unreadCount)
+          setAnnouncementError('')
+        })
+        .catch((requestError) => {
+          if (active) setAnnouncementError(requestError.message)
+        })
+    }
+    refreshAnnouncements()
+    const interval = window.setInterval(refreshAnnouncements, 30000)
+    window.addEventListener(announcementReadStateChangedEvent, refreshAnnouncements)
+    return () => {
+      active = false
+      window.clearInterval(interval)
+      window.removeEventListener(announcementReadStateChangedEvent, refreshAnnouncements)
+    }
+  }, [user?.id])
+
+  const markAnnouncementAsRead = async (announcementId) => {
+    const announcement = announcementNotifications.find((item) => item.id === announcementId)
+    if (!announcement || announcement.isRead) return true
+    setAnnouncementError('')
+    try {
+      const result = await markAnnouncementRead(announcementId)
+      setAnnouncementNotifications((current) => current.map((item) => item.id === announcementId
+        ? { ...item, isRead: true, readAt: result.readAt }
+        : item))
+      setAnnouncementUnreadCount((current) => Math.max(0, current - 1))
+      notifyAnnouncementReadStateChanged()
+      return true
+    } catch (requestError) {
+      setAnnouncementError(requestError.message)
+      return false
+    }
+  }
+
+  const markNotificationRead = (notification) => {
+    if (notification.source === 'announcement') {
+      markAnnouncementAsRead(notification.announcementId)
+      return
+    }
     markAsRead(notification.id)
+  }
+
+  const handleMarkAllNotificationsRead = async () => {
+    markAllAsRead()
+    if (!announcementUnreadCount || isMarkingAllAnnouncements) return
+    setIsMarkingAllAnnouncements(true)
+    setAnnouncementError('')
+    try {
+      const result = await markAllAnnouncementsRead()
+      setAnnouncementNotifications((current) => current.map((item) => (
+        Number(item.publishedAt) <= result.readAt
+          ? { ...item, isRead: true, readAt: item.readAt || result.readAt }
+          : item
+      )))
+      setAnnouncementUnreadCount(result.unreadCount)
+      notifyAnnouncementReadStateChanged()
+    } catch (requestError) {
+      setAnnouncementError(requestError.message)
+    } finally {
+      setIsMarkingAllAnnouncements(false)
+    }
+  }
+
+  const handleNotificationOpen = async (event, notification) => {
+    if (notification.source !== 'announcement') {
+      markAsRead(notification.id)
+      setNotificationsOpenPath(null)
+      return
+    }
+    event.preventDefault()
+    if (!(await markAnnouncementAsRead(notification.announcementId))) return
     setNotificationsOpenPath(null)
+    navigate('/app/announcements')
   }
 
   useEffect(() => {
@@ -234,37 +346,38 @@ function MainLayout() {
                     <button
                       type="button"
                       className="notification-mark-all"
-                      onClick={markAllAsRead}
-                      disabled={unreadCount === 0}
+                      onClick={handleMarkAllNotificationsRead}
+                      disabled={unreadCount === 0 || isMarkingAllAnnouncements}
                     >
                       <CheckCheck size={15} />
                       Mark all as read
                     </button>
                   </div>
 
-                  {notificationError && (
-                    <p className="notification-error" role="alert">{notificationError}</p>
-                  )}
+                  {notificationError && <p className="notification-error" role="alert">{notificationError}</p>}
+                  {announcementError && <p className="notification-error" role="alert">{announcementError}</p>}
 
-                  {notifications.length === 0 && !notificationError ? (
+                  {notificationItems.length === 0 && !notificationError && !announcementError ? (
                     <div className="notification-empty">
                       <Bell size={22} />
                       <strong>No notifications yet</strong>
-                      <span>Updates from your workouts, routines, exercises, and profile will appear here.</span>
+                      <span>Updates from your workouts, routines, exercises, profile, and RepTrack announcements will appear here.</span>
                     </div>
-                  ) : notifications.length > 0 && (
+                  ) : notificationItems.length > 0 && (
                     <div className="notification-list">
-                      {notifications.map((notification) => {
-                        const isUnread = notification.readAt === null
+                      {notificationItems.map((notification) => {
+                        const isUnread = notification.source === 'announcement'
+                          ? !notification.isRead
+                          : notification.readAt === null
                         return (
                           <article
                             className={`notification-item ${isUnread ? 'is-unread' : 'is-read'}`}
-                            key={notification.id}
+                            key={`${notification.source}-${notification.id}`}
                           >
                             <Link
                               className="notification-item-link"
                               to={notificationDestination(notification)}
-                              onClick={() => handleNotificationOpen(notification)}
+                              onClick={(event) => handleNotificationOpen(event, notification)}
                             >
                               <span className="notification-mark">
                                 <NotificationMark type={notification.type} />
@@ -286,7 +399,7 @@ function MainLayout() {
                                 className="notification-mark-read"
                                 aria-label={`Mark ${notification.title} as read`}
                                 title="Mark as read"
-                                onClick={() => markAsRead(notification.id)}
+                                onClick={() => markNotificationRead(notification)}
                               >
                                 <Check size={15} />
                               </button>

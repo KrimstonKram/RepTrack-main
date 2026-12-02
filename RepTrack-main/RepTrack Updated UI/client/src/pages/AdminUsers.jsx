@@ -18,6 +18,7 @@ function AdminUsers() {
   const [isLoading, setIsLoading] = useState(true)
   const [pendingUserId, setPendingUserId] = useState(null)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   useEffect(() => {
     let active = true
@@ -40,21 +41,29 @@ function AdminUsers() {
   const applyFilter = (setter, value) => {
     setIsLoading(true)
     setError('')
+    setSuccess('')
     setOffset(0)
     setter(value)
   }
 
   const changeStatus = async (account) => {
-    const nextStatus = account.accountStatus === 'active' ? 'deactivated' : 'active'
-    const action = nextStatus === 'deactivated' ? 'Deactivate' : 'Reactivate'
-    if (!window.confirm(`${action} ${account.fullName}'s account?${nextStatus === 'deactivated' ? ' Their active sessions will be revoked.' : ''}`)) return
+    const nextStatus = account.accountStatus === 'active' ? 'suspended' : 'active'
+    const action = nextStatus === 'suspended' ? 'Suspend' : 'Reactivate'
+    if (!window.confirm(`${action} ${account.fullName}'s account?${nextStatus === 'suspended' ? ' Their active sessions will be revoked.' : ''}`)) return
     setPendingUserId(account.id)
     setError('')
+    setSuccess('')
     try {
       const result = await updateAdminUserStatus(account.id, nextStatus)
-      setUsers((previous) => previous.map((entry) => entry.id === account.id
-        ? { ...entry, accountStatus: result.user.accountStatus }
-        : entry))
+      setUsers((previous) => {
+        const filteredOut = status !== 'all' && status !== result.user.accountStatus
+        if (filteredOut) return previous.filter((entry) => entry.id !== account.id)
+        return previous.map((entry) => entry.id === account.id
+          ? { ...entry, accountStatus: result.user.accountStatus }
+          : entry)
+      })
+      if (status !== 'all' && status !== result.user.accountStatus) setTotal((previous) => Math.max(0, previous - 1))
+      setSuccess(`${account.fullName}'s account was ${result.user.accountStatus === 'suspended' ? 'suspended' : 'reactivated'}.`)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -68,6 +77,7 @@ function AdminUsers() {
     if (!window.confirm(`${action} ${account.fullName}? This changes their access immediately.`)) return
     setPendingUserId(account.id)
     setError('')
+    setSuccess('')
     try {
       const result = await updateAdminUserRole(account.id, nextRole)
       setUsers((previous) => previous.map((entry) => entry.id === account.id
@@ -98,12 +108,12 @@ function AdminUsers() {
         <div className="admin-user-toolbar">
           <label className="admin-search">
             <Search size={17} />
-            <span className="sr-only">Search by name or email</span>
+            <span className="sr-only">Search by name, username, or email</span>
             <input
               type="search"
               value={search}
               maxLength={100}
-              placeholder="Search name or email"
+              placeholder="Search name, username, or email"
               onChange={(event) => applyFilter(setSearch, event.target.value)}
             />
           </label>
@@ -120,12 +130,13 @@ function AdminUsers() {
             <select value={status} onChange={(event) => applyFilter(setStatus, event.target.value)}>
               <option value="all">All statuses</option>
               <option value="active">Active</option>
-              <option value="deactivated">Deactivated</option>
+              <option value="suspended">Suspended</option>
             </select>
           </label>
         </div>
 
         {error && <p className="admin-error" role="alert">{error}</p>}
+        {success && <p className="admin-success admin-exercise-message" role="status">{success}</p>}
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
@@ -164,7 +175,7 @@ function AdminUsers() {
                             {account.role === 'admin' ? 'Demote' : 'Promote'}
                           </button>
                           <button type="button" className="admin-small-button" disabled={isPending} onClick={() => changeStatus(account)}>
-                            {account.accountStatus === 'active' ? 'Deactivate' : 'Activate'}
+                            {account.accountStatus === 'active' ? 'Suspend' : 'Reactivate'}
                           </button>
                         </div>
                       )}

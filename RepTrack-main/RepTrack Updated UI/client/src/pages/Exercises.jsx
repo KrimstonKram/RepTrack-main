@@ -14,6 +14,7 @@ import { useAuth } from '../useAuth'
 import {
   deleteCustomExerciseApi,
   listCustomExercises,
+  listGlobalExercises,
   saveCustomExerciseApi,
 } from '../services/exerciseStorage'
 import { listWorkouts } from '../services/workoutStorage'
@@ -59,6 +60,7 @@ function Exercises() {
   const [noteDraft, setNoteDraft] = useState('')
   const [editingNoteId, setEditingNoteId] = useState(null)
   const [customExercises, setCustomExercises] = useState([])
+  const [globalExercises, setGlobalExercises] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [showCreate, setShowCreate] = useState(false)
   const [error, setError] = useState('')
@@ -85,13 +87,14 @@ function Exercises() {
           }
           localStorage.removeItem(legacyKey)
         }
-        const records = await listCustomExercises()
+        const [records, globalRecords] = await Promise.all([listCustomExercises(), listGlobalExercises()])
         if (active) {
           setCustomExercises(records)
+          setGlobalExercises(globalRecords)
           if (requestedExerciseId || requestedExerciseName) {
             const requestedExercise = requestedExerciseId
               ? records.find((exercise) => String(exercise.id) === requestedExerciseId)
-              : [...exercises, ...records].find((exercise) => exercise.name === requestedExerciseName)
+              : [...globalRecords, ...exercises, ...records].find((exercise) => exercise.name === requestedExerciseName)
             if (requestedExercise) {
               setSelectedExercise(requestedExercise)
               setDetailsTab(requestedExerciseTab === 'how-to' ? 'how-to' : 'summary')
@@ -132,8 +135,11 @@ function Exercises() {
   }, [selectedExercise, user.id])
 
   const allExercises = useMemo(
-    () => [...exercises, ...customExercises],
-    [customExercises],
+    () => {
+      const globalNames = new Set(globalExercises.map((exercise) => exercise.name.toLowerCase()))
+      return [...globalExercises, ...exercises.filter((exercise) => !globalNames.has(exercise.name.toLowerCase())), ...customExercises]
+    },
+    [customExercises, globalExercises],
   )
 
   const filteredExercises = useMemo(() => {
@@ -377,7 +383,7 @@ function Exercises() {
 
       <div className="exercise-grid">
         {filteredExercises.map((exercise) => (
-          <article className="exercise-card" key={`${exercise.isCustom ? 'custom' : 'catalog'}-${exercise.id}`}>
+          <article className="exercise-card" key={`${exercise.isGlobal ? 'global' : exercise.isCustom ? 'custom' : 'catalog'}-${exercise.id}`}>
             <div className="exercise-image">
               <img
                 src={exercise.image || exerciseImages[exercise.name] || exerciseImageFallback}

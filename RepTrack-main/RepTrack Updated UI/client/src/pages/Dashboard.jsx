@@ -190,7 +190,7 @@ function Dashboard() {
 
           {dashboardData.totalWorkouts > 0 ? (
             <div className="chart" role="list" aria-label="Workouts per day over the last seven days">
-              {dashboardData.weeklyActivity.map((item) => (
+              {dashboardData.weeklyActivity.map((item, index) => (
                 <div
                   className="chart-column"
                   key={item.day}
@@ -201,7 +201,10 @@ function Dashboard() {
                   <div className="chart-track">
                     <div
                       className={`chart-bar${item.workouts === 0 ? ' empty' : item.workouts === maxWorkouts ? ' highlight' : ''}`}
-                      style={{ height: `${(item.workouts / maxWorkouts) * 100}%` }}
+                      style={{
+                        height: `${(item.workouts / maxWorkouts) * 100}%`,
+                        '--dashboard-bar-delay': `${index * 55}ms`,
+                      }}
                     />
                   </div>
                   <span className="chart-day">{item.day}</span>
