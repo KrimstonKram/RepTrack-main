@@ -484,61 +484,125 @@
   grid-column: 1 / -1;
 }
 
-.admin-top-exercises {
+.admin-exercise-pie-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 28px;
+  min-height: 225px;
+}
+
+.admin-exercise-pie-chart {
+  position: relative;
+  width: min(100%, 230px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.admin-exercise-pie-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.admin-exercise-pie-track,
+.admin-exercise-pie-slice {
+  fill: none;
+  stroke-width: 22;
+}
+
+.admin-exercise-pie-track {
+  stroke: var(--admin-panel-raised);
+}
+
+.admin-exercise-pie-slice {
+  stroke: var(--admin-pie-color);
+  animation: admin-pie-slice-grow 850ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--admin-pie-delay, 0ms) both;
+}
+
+@keyframes admin-pie-slice-grow {
+  from {
+    stroke-dasharray: 0 471.239;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dasharray: var(--admin-pie-dash);
+    opacity: 1;
+  }
+}
+
+.admin-exercise-pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.admin-exercise-pie-center span {
+  color: var(--admin-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-exercise-pie-center strong {
+  margin-top: 4px;
+  color: var(--admin-text);
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-exercise-pie-legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 26px;
+  gap: 5px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.admin-top-exercises li {
+.admin-exercise-pie-legend li {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
   min-width: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--admin-border);
 }
 
-.admin-top-exercise-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+.admin-exercise-pie-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--admin-pie-color);
+}
+
+.admin-exercise-pie-legend li > strong {
+  overflow: hidden;
   color: var(--admin-text);
   font-size: 11px;
-}
-
-.admin-top-exercise-heading strong {
-  overflow: hidden;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.admin-top-exercise-heading span {
+.admin-exercise-pie-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--admin-text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-exercise-pie-value small {
   color: var(--admin-muted);
-}
-
-.admin-exercise-usage-track {
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--admin-panel-raised);
-}
-
-.admin-exercise-usage-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--admin-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: admin-exercise-bar-grow 700ms cubic-bezier(0.2, 0.65, 0.3, 1) var(--admin-bar-delay, 0ms) both;
-}
-
-@keyframes admin-exercise-bar-grow {
-  to {
-    transform: scaleX(1);
-  }
+  font-size: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -547,12 +611,12 @@
   .admin-dashboard-enter > .admin-analytics-grid,
   .admin-dashboard-enter > .admin-dashboard-grid,
   .admin-chart-bar,
-  .admin-exercise-usage-track span {
+  .admin-exercise-pie-slice {
     animation: none;
   }
 
   .admin-chart-bar,
-  .admin-exercise-usage-track span {
+  .admin-exercise-pie-slice {
     transform: none;
   }
 }
@@ -1964,10 +2028,6 @@
     display: none;
   }
 
-  .admin-top-exercises {
-    grid-template-columns: 1fr;
-  }
-
   .admin-page-heading h2 {
     font-size: 21px;
   }
@@ -2000,6 +2060,27 @@
 
   .admin-exercise-form-grid,
   .admin-exercise-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-exercise-pie-layout {
+    gap: 18px;
+  }
+
+  .admin-exercise-pie-chart {
+    width: min(100%, 210px);
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-exercise-pie-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .admin-exercise-pie-legend {
     grid-template-columns: 1fr;
   }
 }

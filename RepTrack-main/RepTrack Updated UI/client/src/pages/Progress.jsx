@@ -326,7 +326,7 @@ function Progress() {
 
           {hasWorkoutData ? (
             <div className="weekly-chart">
-              {progressData.weeklyActivity.map((day) => (
+              {progressData.weeklyActivity.map((day, index) => (
                 <div className="weekly-chart-column" key={day.day}>
                   <span className="weekly-chart-value">
                     {day.count}
@@ -338,6 +338,7 @@ function Progress() {
                       style={{
                         height: `${(day.count / maximumActivity) * 100}%`,
                         minHeight: day.count > 0 ? '8px' : '0',
+                        animationDelay: `${index * 55}ms`,
                       }}
                     />
                   </div>
@@ -379,7 +380,7 @@ function Progress() {
               aria-valuemax={100}
               aria-valuenow={progressData.weeklyConsistency}
             >
-              <span style={{ width: `${progressData.weeklyConsistency}%` }} />
+              <span style={{ width: `${progressData.weeklyConsistency}%`, animationDelay: '90ms' }} />
             </div>
             <p>{progressData.activeDaysThisWeek} of 7 days with a workout</p>
           </div>
@@ -471,7 +472,7 @@ function Progress() {
                 {performance.map((item, index) => (
                   <div className="exercise-progress-column" key={`${item.date}-${index}`}>
                     <strong>{item.weight.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg</strong>
-                    <div className="exercise-progress-track"><div style={{ height: `${item.weight / maximumWeight * 100}%` }} /></div>
+                    <div className="exercise-progress-track"><div style={{ height: `${item.weight / maximumWeight * 100}%`, animationDelay: `${index * 55}ms` }} /></div>
                     <span>{item.reps} reps</span>
                     <small>{new Date(item.date).toLocaleDateString()}</small>
                   </div>
@@ -503,8 +504,8 @@ function Progress() {
           {enhancedData.muscleDistribution.groups.length > 0 ? (
             <>
               <div className="muscle-distribution-groups">
-                {enhancedData.muscleDistribution.groups.map((group) => (
-                  <div key={group.name}><span>{group.name}</span><strong>{group.percentage}%</strong><div><i style={{ width: `${group.percentage}%` }} /></div></div>
+                {enhancedData.muscleDistribution.groups.map((group, index) => (
+                  <div key={group.name}><span>{group.name}</span><strong>{group.percentage}%</strong><div><i style={{ width: `${group.percentage}%`, animationDelay: `${index * 55}ms` }} /></div></div>
                 ))}
               </div>
               <div className="muscle-distribution-individual">

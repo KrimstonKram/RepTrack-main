@@ -16,6 +16,8 @@ import {
   reportCategories,
   reportStatuses,
 } from './report-utils.js'
+import { validateAccountEmail } from './email-utils.js'
+import { assertSafeTestDatabase } from './db-safety.js'
 
 const scryptAsync = promisify(scrypt)
 const app = express()
@@ -29,6 +31,8 @@ const requiredEnv = ['DB_HOST', 'DB_USER', 'DB_NAME']
 for (const key of requiredEnv) {
   if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`)
 }
+
+assertSafeTestDatabase()
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -92,7 +96,8 @@ function sendError(response, status, message) { response.status(status).json({ e
 function publicAccountStatus(status) { return status === 'deactivated' ? 'suspended' : status }
 function validateCredentials({ fullName, email, password }) {
   if (typeof fullName !== 'string' || !fullName.trim() || fullName.trim().length > 100) return 'Enter your full name (up to 100 characters).'
-  if (typeof email !== 'string' || email.length > 254 || !isValidEmail(email.trim())) return 'Enter a valid email address.'
+  const emailError = validateAccountEmail(email)
+  if (emailError) return emailError
   if (typeof password !== 'string' || password.length < 10 || Buffer.byteLength(password, 'utf8') > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'Use a password with at least 10 characters, including a letter and a number.'
   return null
 }
@@ -665,7 +670,7 @@ app.put('/api/auth/profile', requireAuthenticated, async (req,res,next) => {
   try {
     const {fullName,email,username,fitnessGoal,experienceLevel,workoutDays,bio,sex,birthday,heightCm,weightKg,customFitnessGoal}=req.body||{}
     if(typeof fullName!=='string'||!fullName.trim()||fullName.trim().length>100)return sendError(res,400,'Enter your full name (up to 100 characters).')
-    if(typeof email!=='string'||email.length>254||!isValidEmail(email.trim()))return sendError(res,400,'Enter a valid email address.')
+    const emailError=validateAccountEmail(email);if(emailError)return sendError(res,400,emailError)
     if(typeof username!=='undefined'&&(typeof username!=='string'||username.trim().length>40))return sendError(res,400,'Username must be 40 characters or fewer.')
     const days=Number(workoutDays); if(typeof workoutDays!=='undefined'&&(!Number.isInteger(days)||days<1||days>7))return sendError(res,400,'Preferred workout days must be from 1 to 7.')
     if(typeof sex!=='undefined'&&typeof sex==='string'&&sex.length>30)return sendError(res,400,'Sex must be 30 characters or fewer.')

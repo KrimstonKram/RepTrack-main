@@ -25,6 +25,19 @@ const dateRanges = [
   { value: 'all', label: 'All time' },
 ]
 
+const exercisePieColors = [
+  '#B8F36B',
+  '#9FDE65',
+  '#83C95F',
+  '#6FB865',
+  '#61A978',
+  '#57988A',
+  '#4F857A',
+  '#47776B',
+]
+const exercisePieRadius = 75
+const exercisePieCircumference = 2 * Math.PI * exercisePieRadius
+
 const activityLabels = {
   user_registered: 'New user registered',
   admin_login: 'Administrator signed in',
@@ -125,6 +138,86 @@ function TrendChart({ title, description, data, granularity }) {
   )
 }
 
+function ExerciseUsagePie({ exercises }) {
+  const usage = exercises
+    .map((exercise) => ({ ...exercise, count: Number(exercise.count) }))
+    .filter((exercise) => Number.isFinite(exercise.count) && exercise.count > 0)
+  const total = usage.reduce((sum, exercise) => sum + exercise.count, 0)
+
+  if (!total) return <p className="admin-empty">No exercises logged for this period.</p>
+
+  const slices = usage.map((exercise, index) => {
+    const proportion = exercise.count / total
+    const sliceLength = proportion * exercisePieCircumference
+    const gap = usage.length > 1 ? Math.min(2, sliceLength * 0.15) : 0
+    const visibleLength = sliceLength - gap
+    const cumulativeLength = usage
+      .slice(0, index)
+      .reduce((sum, previous) => sum + (previous.count / total) * exercisePieCircumference, 0)
+    const slice = {
+      ...exercise,
+      proportion,
+      dashArray: `${visibleLength} ${exercisePieCircumference - visibleLength}`,
+      dashOffset: -(cumulativeLength + gap / 2),
+      color: exercisePieColors[index % exercisePieColors.length],
+      delay: `${Math.min(index * 70, 420)}ms`,
+    }
+    return slice
+  })
+
+  return (
+    <div className="admin-exercise-pie-layout">
+      <div className="admin-exercise-pie-chart">
+        <svg
+          className="admin-exercise-pie-svg"
+          viewBox="0 0 230 230"
+          role="img"
+          aria-label={`Distribution across ${usage.length} most logged exercises, ${total.toLocaleString()} total logs`}
+        >
+          <g transform="rotate(-90 115 115)">
+            <circle className="admin-exercise-pie-track" cx="115" cy="115" r={exercisePieRadius} />
+            {slices.map((slice) => (
+              <circle
+                className="admin-exercise-pie-slice"
+                key={slice.name}
+                cx="115"
+                cy="115"
+                r={exercisePieRadius}
+                style={{
+                  '--admin-pie-color': slice.color,
+                  '--admin-pie-dash': slice.dashArray,
+                  '--admin-pie-delay': slice.delay,
+                  strokeDasharray: slice.dashArray,
+                  strokeDashoffset: slice.dashOffset,
+                }}
+              >
+                <title>{`${slice.name}: ${slice.count.toLocaleString()} logs, ${(slice.proportion * 100).toLocaleString(undefined, { maximumFractionDigits: 1 })}%`}</title>
+              </circle>
+            ))}
+          </g>
+        </svg>
+        <div className="admin-exercise-pie-center">
+          <span>Top exercise logs</span>
+          <strong>{total.toLocaleString()}</strong>
+        </div>
+      </div>
+
+      <ul className="admin-exercise-pie-legend">
+        {slices.map((slice) => (
+          <li key={slice.name}>
+            <span className="admin-exercise-pie-dot" style={{ '--admin-pie-color': slice.color }} aria-hidden="true" />
+            <strong title={slice.name}>{slice.name}</strong>
+            <span className="admin-exercise-pie-value">
+              <b>{slice.count.toLocaleString()}</b>
+              <small>{(slice.proportion * 100).toLocaleString(undefined, { maximumFractionDigits: 1 })}%</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null)
   const [range, setRange] = useState('30d')
@@ -175,7 +268,6 @@ function AdminDashboard() {
     { label: 'Archived exercises', value: dashboard.stats.archivedExercises, icon: Archive, note: 'Current exercise inventory' },
     { label: 'Workout routines', value: dashboard.stats.totalRoutines, icon: ClipboardList, note: 'Saved across accounts' },
   ]
-  const maxExerciseCount = Math.max(1, ...dashboard.topExercises.map((exercise) => exercise.count))
 
   return (
     <div className="admin-page admin-dashboard admin-dashboard-enter" aria-busy={isLoading}>
@@ -247,26 +339,7 @@ function AdminDashboard() {
               <h3>Most logged exercises</h3>
             </div>
           </div>
-          {dashboard.topExercises.length ? (
-            <ol className="admin-top-exercises">
-              {dashboard.topExercises.map((exercise, index) => (
-                <li key={exercise.name}>
-                  <div className="admin-top-exercise-heading">
-                    <strong>{exercise.name}</strong>
-                    <span>{Number(exercise.count).toLocaleString()}</span>
-                  </div>
-                  <span className="admin-exercise-usage-track">
-                    <span
-                      style={{
-                        width: `${(exercise.count / maxExerciseCount) * 100}%`,
-                        '--admin-bar-delay': `${Math.min(index * 70, 350)}ms`,
-                      }}
-                    />
-                  </span>
-                </li>
-              ))}
-            </ol>
-          ) : <p className="admin-empty">No exercises logged for this period.</p>}
+          <ExerciseUsagePie exercises={dashboard.topExercises} />
         </section>
       </div>
 

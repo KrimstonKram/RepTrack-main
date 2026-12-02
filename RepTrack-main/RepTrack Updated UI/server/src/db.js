@@ -1,5 +1,6 @@
 import 'dotenv/config'
 import mysql from 'mysql2/promise'
+import { assertSafeTestDatabase } from './db-safety.js'
 
 const required = ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_NAME']
 const missing = required.filter((key) => !process.env[key])
@@ -7,16 +8,7 @@ if (missing.length) {
   throw new Error(`Missing required MySQL environment variables: ${missing.join(', ')}`)
 }
 
-if (process.env.NODE_ENV === 'test') {
-  const testDatabaseName = process.env.REPTRACK_TEST_DB_NAME
-  if (
-    !testDatabaseName
-    || process.env.DB_NAME !== testDatabaseName
-    || !/(?:^|_)test(?:_|$)/i.test(testDatabaseName)
-  ) {
-    throw new Error('Tests require DB_NAME to match a dedicated REPTRACK_TEST_DB_NAME containing "test".')
-  }
-}
+assertSafeTestDatabase()
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
