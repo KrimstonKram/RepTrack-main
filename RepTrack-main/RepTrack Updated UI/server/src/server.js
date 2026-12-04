@@ -21,7 +21,7 @@ import { assertSafeTestDatabase } from './db-safety.js'
 
 const scryptAsync = promisify(scrypt)
 const app = express()
-const port = Number(process.env.PORT || 3001)
+const port = Number(process.env.PORT || 3001) 
 const sessionDurationMs = 7 * 24 * 60 * 60 * 1000
 const cookieName = 'reptrack_session'
 const maxExerciseImageBytes = 512 * 1024
